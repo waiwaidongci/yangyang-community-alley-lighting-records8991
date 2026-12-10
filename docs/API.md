@@ -6,6 +6,14 @@
 | GET | /v1/actions | 可执行的业务动作名 |
 | POST | /v1/actions/{action} | 执行 JSON 对象并返回 result 及 replayed |
 | GET | /v1/audit?limit=25 | 最近已提交动作，limit 可取 1–100 |
+| GET | /v1/print-batches/{batch_no} | 换版付印批号的随纸校签与原句快照（`get-print-batch`） |
+| GET | /v1/revision-handovers/{handover} | 换版校样交接最新视图（`get-revision-handover`） |
+
+换版校样交接新增动作：`open-revision-handover`、`get-revision-handover`、
+`replan-revision-handover`、`issue-print-batch`、`get-print-batch`、
+`list-print-batches`、`record-proof-correction`、`build-correction-sheet`、
+`list-revision-handovers`（均有若干别名，见
+[换版校样交接](PROOF_HANDOVER.md)）。
 
 POST 请求使用 application/json 和固定 Content-Length，最多 256 KiB。错误返回
 `{"error":{"code":"…","message":"…"}}`。400 表示请求格式错误，404 表示路由或动作

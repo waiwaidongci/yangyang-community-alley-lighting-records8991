@@ -275,3 +275,85 @@ Content-Type: application/json
     "hour": 1224
   }
 }
+
+###
+
+# 换版校样交接（12 张批次的完整可运行样例见 fixtures/proof_revision_intake.json
+# 与 examples/proof_handover_demo.py；这里用 2+2 小批展示同一契约）
+
+# P1. 排字员打开换版摘要接单：返回逐句沿用/再校与双目标交印单
+POST {{base}}/v1/actions/open-revision-handover
+Content-Type: application/json
+
+{
+  "handover": "http-proof-demo",
+  "actor": "typesetter-lin",
+  "summary": {"basis": "proof-number", "reported_added": 2, "reported_removed": 2},
+  "old_proofs": [
+    {"proof": "O1", "sentences": [
+      {"sid": "s1", "text": "果园里 4 弄灯柱 L41、L42 改线。"},
+      {"sid": "s2", "text": "抢修电话 95598。"}
+    ], "ticks": ["s1", "s2"]},
+    {"proof": "O2", "sentences": [
+      {"sid": "s1", "text": "果园里 5 弄时间窗 1210 至 1258。"}
+    ], "ticks": ["s1"]}
+  ],
+  "new_proofs": [
+    {"proof": "N1", "urgent": true, "sentences": [
+      {"sid": "n1", "text": "果园里 4 弄灯柱 L41、L42 改线。"},
+      {"sid": "n2", "text": "抢修电话 95598。"}
+    ]},
+    {"proof": "N2", "sentences": [
+      {"sid": "n1", "text": "果园里 5 弄时间窗 1210 至 1258。"}
+    ]}
+  ]
+}
+
+###
+
+# P2. 窗口按交印单签发末班车急件批次（只发句句有勾的急件）
+POST {{base}}/v1/actions/issue-print-batch
+Content-Type: application/json
+
+{
+  "handover": "http-proof-demo",
+  "batch_no": "PB-HTTP-DEMO-1",
+  "actor": "window-wang",
+  "urgent_only": true
+}
+
+###
+
+# P3. 校对员晚到错勾记录，指到旧样上的具体一句
+POST {{base}}/v1/actions/record-proof-correction
+Content-Type: application/json
+
+{
+  "handover": "http-proof-demo",
+  "correction": "CORR-HTTP-1",
+  "actor": "proofreader-zhao",
+  "old_proof": "O1",
+  "old_sid": "s2"
+}
+
+###
+
+# P4. 补正单只列靠该错勾印出去的那几处
+POST {{base}}/v1/actions/build-correction-sheet
+Content-Type: application/json
+
+{
+  "handover": "http-proof-demo",
+  "correction": "CORR-HTTP-1"
+}
+
+###
+
+# P5. 印厂凭付印批号查当时随纸交走的校签和原句（GET 只读快照）
+GET {{base}}/v1/print-batches/PB-HTTP-DEMO-1
+
+###
+
+# P6. 接单台随时读取最新交接视图（含更正结果与剩余可排方案）
+GET {{base}}/v1/revision-handovers/http-proof-demo
+

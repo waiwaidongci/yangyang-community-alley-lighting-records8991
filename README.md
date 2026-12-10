@@ -17,6 +17,17 @@ python3 -m service --db state/live.sqlite3 serve
 
 使用 Python 3.11.2。已有 pytest 的环境也可以运行 `pytest -q`。`demo` 读取 `fixtures/demo.json` 并校验每一步的响应。首次演示使用新的 SQLite 路径，下一次完整演示可换一个路径。每个业务动作都是 CLI 子命令，可用 `--input` 接收 JSON 文件或标准输入。`snapshot` 如遇同名目标会返回结构化冲突，`inspect-snapshot --sha256` 可核对预期摘要。
 
+换版校样交接（12 张公告校样只换编号、正文不动）的完整说明见 [换版校样交接](docs/PROOF_HANDOVER.md)：
+
+```sh
+python3 scripts/make_proof_fixture.py
+python3 examples/proof_handover_demo.py /tmp/proof-demo.sqlite3 --fresh
+python3 -m service --db /tmp/scen.sqlite3 demo --scenario fixtures/proof_handover_scenario.json
+python3 -m unittest tests.test_proof_handover -v
+```
+
+入口动作包括 `open-revision-handover`（打开换版摘要接单）、`issue-print-batch`（窗口按交印单签发付印批号）、`get-print-batch`（印厂凭批号查校签与原句快照）、`record-proof-correction`（晚到错勾）、`build-correction-sheet`（只列靠错勾印出的处）与 `replan-revision-handover`（用余下有效勾重排未付印校样）。
+
 ## 容器运行
 
 ```sh
@@ -47,11 +58,14 @@ service/             业务服务包
     desk.py            Capture follow-up questions and enforce reviewed handoff state transitions.
     index.py           Retrieve snapshot-local evidence and produce extractive, reader-bound proofs.
     releases.py        Stage immutable source snapshots and cut over atomically to a reviewed edition.
+    proof_matching.py  Sentence-occurrence alignment and bi-objective proof-tag assignment DP.
+    proof_handover.py  Revision handover intake, print-batch snapshots and wrong-check sheets.
     workflow.py        Wire each guide's actions through the same transactional operator interface.
-tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
-docs/                API、运维与业务操作步骤
-examples/            可执行的 HTTP 请求样例
+tests/               领域规则、持久化、HTTP 与 CLI 的回归测试（含 test_proof_handover.py）
+fixtures/            演示步骤及可复用业务示例输入（含 proof_revision_intake.json）
+scripts/             仓库维护脚本（make_proof_fixture.py 生成 12 张标准夹具）
+docs/                API、运维与业务操作步骤（含 PROOF_HANDOVER.md）
+examples/            可执行的 HTTP 请求样例与 proof_handover_demo.py 端到端脚本
 Dockerfile           Python 3.11.2 slim 镜像构建
 compose.yaml         本机 API 服务、健康检查和 SQLite 命名卷
 requirements.txt     依赖清单
@@ -63,4 +77,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [换版校样交接](docs/PROOF_HANDOVER.md)
 - [备份与恢复](docs/OPERATIONS.md)

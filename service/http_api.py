@@ -84,6 +84,18 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 raise ServiceError(400, "invalid_limit", "Use one limit between 1 and 100") from exc
             return 200, {"events": app.recent_actions(limit)}
+        if target.path.startswith("/v1/print-batches/"):
+            batch_no = unquote(target.path[len("/v1/print-batches/"):])
+            if not batch_no or "/" in batch_no or target.query:
+                raise ServiceError(404, "not_found", "Unknown endpoint")
+            result = app.dispatch("get-print-batch", {"batch_no": batch_no})[0]
+            return 200, result
+        if target.path.startswith("/v1/revision-handovers/"):
+            handover_id = unquote(target.path[len("/v1/revision-handovers/"):])
+            if not handover_id or "/" in handover_id or target.query:
+                raise ServiceError(404, "not_found", "Unknown endpoint")
+            result = app.dispatch("get-revision-handover", {"handover": handover_id})[0]
+            return 200, result
         raise ServiceError(404, "not_found", "Unknown endpoint")
 
     def post_route(self):

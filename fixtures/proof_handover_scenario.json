@@ -1,0 +1,142 @@
+[
+  {
+    "action": "open-revision-handover",
+    "data": {
+      "handover": "scenario-proof",
+      "title": "换版校样交接演示",
+      "actor": "typesetter-lin",
+      "summary": {"basis": "proof-number", "reported_added": 4, "reported_removed": 4},
+      "old_proofs": [
+        {"proof": "old-a", "sentences": [
+          {"sid": "s1", "text": "磨坊街道果园里 2 弄改线，受影响灯柱 L44、L45。"},
+          {"sid": "s2", "text": "施工与复电时间窗 1210 至 1258。"}
+        ], "ticks": ["s1", "s2"]},
+        {"proof": "old-b", "sentences": [
+          {"sid": "s1", "text": "公告张贴于居民窗口与各弄公告栏。"}
+        ], "ticks": ["s1"]},
+        {"proof": "old-c", "sentences": [
+          {"sid": "s1", "text": "如遇灯柱不亮请拨打照明抢修电话 95598。"},
+          {"sid": "s2", "text": "如遇灯柱不亮请拨打照明抢修电话 95598。"},
+          {"sid": "s3", "text": "逐句核对无误后交印。"}
+        ], "ticks": ["s1", "s2", "s3"]},
+        {"proof": "old-d", "sentences": [
+          {"sid": "s1", "text": "赶上末班车的急件须句句有勾方可整张付印。"}
+        ], "ticks": ["s1"]}
+      ],
+      "new_proofs": [
+        {"proof": "new-b", "sentences": [
+          {"sid": "n1", "text": "公告张贴于居民窗口与各弄公告栏。"}
+        ]},
+        {"proof": "new-u", "urgent": true, "sentences": [
+          {"sid": "n1", "text": "磨坊街道果园里 2 弄改线，受影响灯柱 L44、L45。"},
+          {"sid": "n2", "text": "施工与复电时间窗 1210 至 1258。"}
+        ]},
+        {"proof": "new-d", "urgent": false, "sentences": [
+          {"sid": "n1", "text": "赶上末班车的急件须句句有勾方可整张付印。"}
+        ]},
+        {"proof": "new-c", "sentences": [
+          {"sid": "n1", "text": "如遇灯柱不亮请拨打照明抢修电话 95598。"},
+          {"sid": "n2", "text": "如遇灯柱不亮请拨打照明抢修电话 95598。"},
+          {"sid": "n3", "text": "逐句核对无误后交印。"}
+        ]}
+      ]
+    },
+    "expect": {
+      "handover": "scenario-proof",
+      "status": "open",
+      "reopened": false,
+      "version": 1
+    }
+  },
+  {
+    "action": "issue-print-batch",
+    "data": {
+      "handover": "scenario-proof",
+      "batch_no": "PB-SCEN-URG",
+      "actor": "window-wang",
+      "urgent_only": true
+    },
+    "expect": {
+      "batch_no": "PB-SCEN-URG",
+      "status": "issued",
+      "item_count": 1,
+      "handover_status": "partial",
+      "version": 2
+    }
+  },
+  {
+    "action": "record-proof-correction",
+    "data": {
+      "handover": "scenario-proof",
+      "correction": "scen-corr-1",
+      "actor": "proofreader-zhao",
+      "note": "急件时间窗那句的勾是错勾",
+      "old_proof": "old-a",
+      "old_sid": "s2"
+    },
+    "expect": {
+      "correction_id": "scen-corr-1",
+      "status": "recorded",
+      "line_count": 1,
+      "version": 3
+    }
+  },
+  {
+    "action": "build-correction-sheet",
+    "data": {
+      "handover": "scenario-proof",
+      "correction": "scen-corr-1"
+    },
+    "expect": {
+      "correction_id": "scen-corr-1",
+      "title": "错勾补正单",
+      "line_count": 1
+    }
+  },
+  {
+    "action": "get-print-batch",
+    "data": {"batch_no": "PB-SCEN-URG"},
+    "expect": {
+      "batch_no": "PB-SCEN-URG",
+      "item_count": 1
+    }
+  },
+  {
+    "action": "record-wrong-check",
+    "data": {
+      "handover": "scenario-proof",
+      "correction": "scen-corr-2",
+      "actor": "proofreader-qian",
+      "checks": [{"old_proof": "old-c", "old_sid": "s3"}]
+    },
+    "expect": {
+      "correction_id": "scen-corr-2",
+      "status": "recorded",
+      "line_count": 0,
+      "version": 4
+    }
+  },
+  {
+    "action": "replan-revision-handover",
+    "data": {"handover": "scenario-proof"},
+    "expect": {
+      "handover": "scenario-proof",
+      "version": 5,
+      "reason": "replan"
+    }
+  },
+  {
+    "action": "issue-print-batch",
+    "data": {
+      "handover": "scenario-proof",
+      "batch_no": "PB-SCEN-REST",
+      "actor": "window-wang"
+    },
+    "expect": {
+      "batch_no": "PB-SCEN-REST",
+      "item_count": 3,
+      "handover_status": "complete",
+      "version": 6
+    }
+  }
+]
